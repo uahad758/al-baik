@@ -135,13 +135,14 @@
                     <div class="p-6">
                         <h3 class="text-xl font-bold heading-font mb-2">Broasted Chicken</h3>
                         <p class="text-gray-600 mb-4">Our famous crispy, juicy chicken marinated with secret spices</p>
-                        <div class="flex items-center text-amber-600">
+                        <div class="flex items-center text-amber-600 mb-4">
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current"></i>
                         </div>
+                        <button class="w-full bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition duration-300 add-to-cart" data-name="Broasted Chicken" data-price="35">Add to Order</button>
                     </div>
                 </div>
                 
@@ -156,13 +157,14 @@
                     <div class="p-6">
                         <h3 class="text-xl font-bold heading-font mb-2">Shawarma Plate</h3>
                         <p class="text-gray-600 mb-4">Tender marinated meat served with garlic sauce and fresh vegetables</p>
-                        <div class="flex items-center text-amber-600">
+                        <div class="flex items-center text-amber-600 mb-4">
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current"></i>
                         </div>
+                        <button class="w-full bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition duration-300 add-to-cart" data-name="Shawarma Plate" data-price="28">Add to Order</button>
                     </div>
                 </div>
                 
@@ -177,13 +179,14 @@
                     <div class="p-6">
                         <h3 class="text-xl font-bold heading-font mb-2">Falafel Combo</h3>
                         <p class="text-gray-600 mb-4">Crispy falafel with hummus, tahini, and fresh pita bread</p>
-                        <div class="flex items-center text-amber-600">
+                        <div class="flex items-center text-amber-600 mb-4">
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current mr-1"></i>
                             <i data-feather="star" class="fill-current"></i>
                         </div>
+                        <button class="w-full bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition duration-300 add-to-cart" data-name="Falafel Combo" data-price="22">Add to Order</button>
                     </div>
                 </div>
             </div>
@@ -449,7 +452,112 @@
         </div>
     </footer>
 
+    <div id="order-modal" class="hidden fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Your Order</h3>
+                <button id="close-order-modal" class="text-gray-500 hover:text-gray-700">
+                    <i data-feather="x"></i>
+                </button>
+            </div>
+            <div id="order-items" class="mb-4">
+                <!-- Order items will be added here -->
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="order-total">AED 0</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition duration-300">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-button" class="fixed bottom-6 right-6 bg-amber-600 text-white p-4 rounded-full shadow-lg cursor-pointer hover:bg-amber-700 transition">
+        <i data-feather="shopping-cart"></i>
+        <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+    </div>
+
     <script>
+        // Order functionality
+        let cart = [];
+        const orderButton = document.getElementById('order-button');
+        const cartCount = document.getElementById('cart-count');
+        const orderModal = document.getElementById('order-modal');
+        const closeOrderModal = document.getElementById('close-order-modal');
+        const orderItems = document.getElementById('order-items');
+        const orderTotal = document.getElementById('order-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                
+                // Add to cart
+                cart.push({name, price});
+                updateCart();
+                
+                // Show feedback
+                this.textContent = 'Added!';
+                this.classList.add('bg-green-500', 'hover:bg-green-600');
+                this.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                
+                setTimeout(() => {
+                    this.textContent = 'Add to Order';
+                    this.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    this.classList.add('bg-amber-600', 'hover:bg-amber-700');
+                }, 1000);
+            });
+        });
+
+        orderButton.addEventListener('click', () => {
+            orderModal.classList.remove('hidden');
+            updateOrderModal();
+        });
+
+        closeOrderModal.addEventListener('click', () => {
+            orderModal.classList.add('hidden');
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            alert('Thank you for your order! This is a demo feature.');
+            cart = [];
+            updateCart();
+            orderModal.classList.add('hidden');
+        });
+
+        function updateCart() {
+            cartCount.textContent = cart.length;
+            if (cart.length > 0) {
+                orderButton.classList.remove('hidden');
+            } else {
+                orderButton.classList.add('hidden');
+            }
+        }
+
+        function updateOrderModal() {
+            orderItems.innerHTML = '';
+            let total = 0;
+            
+            if (cart.length === 0) {
+                orderItems.innerHTML = '<p class="text-gray-500 text-center py-4">Your cart is empty</p>';
+            } else {
+                cart.forEach(item => {
+                    total += item.price;
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'flex justify-between py-2 border-b';
+                    itemElement.innerHTML = `
+                        <span>${item.name}</span>
+                        <span>AED ${item.price}</span>
+                    `;
+                    orderItems.appendChild(itemElement);
+                });
+            }
+            
+            orderTotal.textContent = `AED ${total}`;
+        }
+
         // Mobile menu toggle
         document.getElementById('menu-toggle').addEventListener('click', function() {
             document.getElementById('mobile-menu').classList.remove('hidden');
@@ -476,6 +584,9 @@
         // Initialize AOS and Feather Icons
         AOS.init();
         feather.replace();
+        
+        // Hide order button initially
+        orderButton.classList.add('hidden');
     </script>
 </body>
 </html>
